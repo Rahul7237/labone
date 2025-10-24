@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Fireflies</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #000814;
+    cursor: pointer;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="fireflies"></canvas>
+
+<script>
+const canvas = document.getElementById('fireflies');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fireflies = [];
+const mouse = {x: null, y: null};
+
+class Firefly {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.radius = Math.random() * 3 + 2;
+    this.color = `hsl(${Math.random()*360}, 100%, 70%)`;
+    this.speedX = Math.random()*1 - 0.5;
+    this.speedY = Math.random()*1 - 0.5;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = this.color;
+    ctx.fill();
+  }
+  update() {
+    // Move firefly
+    this.x += this.speedX;
+    this.y += this.speedY;
+
+    // Bounce from edges
+    if(this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if(this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+
+    // Mouse attraction
+    if(mouse.x !== null && mouse.y !== null){
+      let dx = mouse.x - this.x;
+      let dy = mouse.y - this.y;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 100){
+        this.x += dx/20;
+        this.y += dy/20;
+      }
+    }
+
+    this.draw();
+  }
+}
+
+// Create initial fireflies
+for(let i=0;i<100;i++){
+  fireflies.push(new Firefly());
+}
+
+// Animate
+function animate(){
+  ctx.fillStyle = 'rgba(0,8,20,0.2)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  fireflies.forEach(f => f.update());
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Mouse movement
+canvas.addEventListener('mousemove', function(e){
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+// Touch support for mobile
+canvas.addEventListener('touchmove', function(e){
+  mouse.x = e.touches[0].clientX;
+  mouse.y = e.touches[0].clientY;
+});
+
+// Reset mouse when not moving
+canvas.addEventListener('mouseleave', function(){
+  mouse.x = null;
+  mouse.y = null;
+});
+
+// Resize canvas
+window.addEventListener('resize', ()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
